@@ -1,0 +1,20 @@
+{
+  "name": "web_application_programming_cis371",
+  "version": "1.0.0",
+  "description": "D2 Spotlight – Division II Football Statistics &amp; Player Recognition",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NoireRose/Web_Application_Programming_CIS371.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/NoireRose/Web_Application_Programming_CIS371/issues"
+  },
+  "homepage": "https://github.com/NoireRose/Web_Application_Programming_CIS371#readme"
+}
