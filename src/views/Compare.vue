@@ -1,0 +1,104 @@
+<script setup lang="ts">
+import {computed, ref} from 'vue';
+import {players} from '../data/players';
+
+const selectedPlayerOne = ref('1');
+const selectedPlayerTwo = ref('2');
+
+const playerOne = computed(() =>
+  players.find(p => p.id === Number(selectedPlayerOne.value))
+);
+
+const playerTwo = computed(() =>
+  players.find(p => p.id === Number(selectedPlayerTwo.value))
+);
+
+const statistics = [
+  { label: 'Passing Yards', key: 'passingYards' },
+  { label: 'Rushing Yards', key: 'rushingYards' },
+  { label: 'Receiving Yards', key: 'receivingYards' },
+  { label: 'Touchdowns', key: 'touchdowns' }
+] as const;
+</script>
+
+<template>
+  <main class="page-container compare-page">
+    <div class="page-heading">
+      <span class="eyebrow">PLAYER ANALYSIS</span>
+      <h1>Player Comparison</h1>
+      <p>Put two athletes head-to-head and compare their performances.</p>
+    </div>
+
+    <section class="comparison-selectors">
+      <div class="selector-card">
+        <label for="player-one">First Player</label>
+
+        <select id="player-one" v-model="selectedPlayerOne">
+          <option
+            v-for="player in players"
+            :key="player.id"
+            :value="String(player.id)"
+          >
+            {{player.name}} - {{player.team}}
+          </option>
+        </select>
+
+        <div v-if="playerOne" class="selected-player">
+          <span class="position-tag">{{playerOne.position}}</span>
+          <h2>{{playerOne.name}}</h2>
+          <p>{{playerOne.team}}</p>
+          <strong>#{{playerOne.number}}</strong>
+        </div>
+      </div>
+
+      <div class="versus">VS</div>
+
+      <div class="selector-card">
+        <label for="player-two">Second Player</label>
+
+        <select id="player-two" v-model="selectedPlayerTwo">
+          <option
+            v-for="player in players"
+            :key="player.id"
+            :value="String(player.id)"
+          >
+            {{player.name}} - {{player.team}}
+          </option>
+        </select>
+
+        <div v-if="playerTwo" class="selected-player">
+          <span class="position-tag">{{playerTwo.position}}</span>
+          <h2>{{playerTwo.name}}</h2>
+          <p>{{playerTwo.team}}</p>
+          <strong>#{{playerTwo.number}}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="playerOne && playerTwo" class="comparison-results">
+      <h2>Statistical Comparison</h2>
+
+      <div class="comparison-table">
+        <div class="comparison-row table-heading">
+          <span>{{playerOne.name}}</span>
+          <span>Statistic</span>
+          <span>{{playerTwo.name}}</span>
+        </div>
+
+        <div
+          v-for="stat in statistics"
+          :key="stat.key"
+          class="comparison-row"
+        >
+          <strong>{{playerOne[stat.key].toLocaleString()}}</strong>
+          <span>{{stat.label}}</span>
+          <strong>{{playerTwo[stat.key].toLocaleString()}}</strong>
+        </div>
+      </div>
+
+      <p v-if="playerOne.id === playerTwo.id" class="comparison-note">
+        Select two different players to compare their performances.
+      </p>
+    </section>
+  </main>
+</template>

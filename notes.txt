@@ -1,7 +1,16 @@
 Ex. (Website layout) --> footindex.org
 
 Malachi Hanson-
-Setup basic file layout. Will do more when I get back from work.
+'npm run dev' works
+
+setup basic website page format, with no styling
+navigation between views/elements works
+
+use /src/types/Player.ts & /src/data/players.ts as a general layout
+for how our data should be, can modify if want. I stole the general
+data variables from 
+    www.sports-reference.com/stathead/football/vs/daniel-jones-vs-deshaun-watson
+
 
 Noah Bates-
 
