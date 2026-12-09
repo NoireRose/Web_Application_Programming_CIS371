@@ -29,6 +29,7 @@ defineProps<{
             player.position === 'QB' ? 'Pass YDS' :
             player.position === 'RB' ? 'Rush YDS' :
             player.position === 'WR' ? 'Rec YDS' :
+            'YDS'
           }}
         </span>
       </div>
