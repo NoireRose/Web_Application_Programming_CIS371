@@ -1,16 +1,25 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue';
-import {players} from '../data/players';
+import {computed, ref, watch} from 'vue';
+import { useSpotlight } from '../stores/spotlight';
+import { useRoute } from 'vue-router';
+const store = useSpotlight();
+const route = useRoute();
 
-const selectedPlayerOne = ref('1');
-const selectedPlayerTwo = ref('2');
+const selectedPlayerOne = ref('');
+const selectedPlayerTwo = ref('');
+watch([() => store.players, () => route.query.player], ([players, requested]) => {
+  const first = players.find(p => String(p.id) === requested);
+  if (first) selectedPlayerOne.value = String(first.id);
+  else if (!players.some(p => String(p.id) === selectedPlayerOne.value)) selectedPlayerOne.value = String(players[0]?.id ?? '');
+  if (!players.some(p => String(p.id) === selectedPlayerTwo.value) || selectedPlayerTwo.value === selectedPlayerOne.value) selectedPlayerTwo.value = String(players.find(p => String(p.id) !== selectedPlayerOne.value)?.id ?? '');
+}, { immediate: true });
 
 const playerOne = computed(() =>
-  players.find(p => p.id === Number(selectedPlayerOne.value))
+  store.players.find(p => p.id === Number(selectedPlayerOne.value))
 );
 
 const playerTwo = computed(() =>
-  players.find(p => p.id === Number(selectedPlayerTwo.value))
+  store.players.find(p => p.id === Number(selectedPlayerTwo.value))
 );
 
 const statistics = [
@@ -35,7 +44,7 @@ const statistics = [
 
         <select id="player-one" v-model="selectedPlayerOne">
           <option
-            v-for="player in players"
+            v-for="player in store.players"
             :key="player.id"
             :value="String(player.id)"
           >
@@ -58,7 +67,7 @@ const statistics = [
 
         <select id="player-two" v-model="selectedPlayerTwo">
           <option
-            v-for="player in players"
+            v-for="player in store.players"
             :key="player.id"
             :value="String(player.id)"
           >
@@ -90,9 +99,9 @@ const statistics = [
           :key="stat.key"
           class="comparison-row"
         >
-          <strong>{{playerOne[stat.key].toLocaleString()}}</strong>
+          <strong :class="{ winner: playerOne[stat.key] > playerTwo[stat.key] }">{{playerOne[stat.key].toLocaleString()}}</strong>
           <span>{{stat.label}}</span>
-          <strong>{{playerTwo[stat.key].toLocaleString()}}</strong>
+          <strong :class="{ winner: playerTwo[stat.key] > playerOne[stat.key] }">{{playerTwo[stat.key].toLocaleString()}}</strong>
         </div>
       </div>
 

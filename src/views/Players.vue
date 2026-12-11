@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue';
-import {players} from '../data/players';
+import { useSpotlight } from '../stores/spotlight';
+const store = useSpotlight();
 import PlayerCard from '../components/PlayerCard.vue';
 
 const searchQuery = ref('');
 const selectedPosition = ref('All');
 
-const positions = ['All', 'QB', 'RB', 'WR', 'LB'];
+const positions = computed(() => ['All', ...new Set(store.players.map(p => p.position))]);
+const selectedTeam = ref('All');
+const teams = computed(() => ['All', ...[...new Set(store.players.map(p => p.team))].sort()]);
 
 const filteredPlayers = computed(() => {
-  return players.filter(player => {
+  return store.players.filter(player => {
     const matchesSearch =
       player.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
       player.team.toLowerCase().includes(searchQuery.value.toLowerCase());
@@ -18,7 +21,7 @@ const filteredPlayers = computed(() => {
       selectedPosition.value === 'All' ||
       player.position === selectedPosition.value;
 
-    return matchesSearch && matchesPosition;
+    return matchesSearch && matchesPosition && (selectedTeam.value === 'All' || player.team === selectedTeam.value);
   });
 });
 </script>
@@ -48,6 +51,7 @@ const filteredPlayers = computed(() => {
           {{position === 'All' ? 'All Positions' : position}}
         </option>
       </select>
+      <select v-model="selectedTeam" aria-label="Filter by team"><option v-for="team in teams" :key="team" :value="team">{{ team === 'All' ? 'All Teams' : team }}</option></select>
     </section>
 
     <div class="results-heading">

@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /players/{playerId} {
+      allow read: if true;
+      allow write: if false; // Shared catalog is maintained in the Firebase console.
+    }
+    match /favorites/{favoriteId} {
+      function owner() { return request.auth != null && resource.data.uid == request.auth.uid; }
+      function valid() {
+        return request.resource.data.keys().hasAll(['uid', 'playerId', 'notes'])
+          && request.resource.data.keys().hasOnly(['uid', 'playerId', 'notes'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.playerId is int
+          && request.resource.data.notes is string
+          && request.resource.data.notes.size() <= 1000;
+      }
+      allow read, delete: if owner();
+      allow create: if request.auth != null && valid()
+        && favoriteId == request.auth.uid + '_' + string(request.resource.data.playerId)
+        && exists(/databases/$(database)/documents/players/$(string(request.resource.data.playerId)));
+      allow update: if owner() && valid()
+        && request.resource.data.playerId == resource.data.playerId;
+    }
+  }
+}

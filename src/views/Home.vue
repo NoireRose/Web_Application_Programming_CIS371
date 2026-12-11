@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import {computed} from 'vue';
-import {players} from '../data/players';
+import { useSpotlight } from '../stores/spotlight';
+const store = useSpotlight();
 import PlayerCard from '../components/PlayerCard.vue';
 
-const featuredPlayers = computed(() => players.slice(0, 3));
-const totalPlayers = players.length;
+const featuredPlayers = computed(() => store.players.slice(0, 3));
+const totalPlayers = computed(() => store.players.length);
+const totalTeams = computed(() => new Set(store.players.map(p => p.team)).size);
 const topPasser = computed(() =>
-  [...players].sort((a, b) => b.passingYards - a.passingYards)[0]
+  [...store.players].sort((a, b) => b.passingYards - a.passingYards)[0]
 );
 
 const topRusher = computed(() =>
-  [...players].sort((a, b) => b.rushingYards - a.rushingYards)[0]
+  [...store.players].sort((a, b) => b.rushingYards - a.rushingYards)[0]
 );
 </script>
 
@@ -58,7 +60,7 @@ const topRusher = computed(() =>
 
         <div class="overview-card">
           <span>Teams Represented</span>
-          <strong>4</strong>
+          <strong>{{totalTeams}}</strong>
         </div>
 
         <div class="overview-card">
