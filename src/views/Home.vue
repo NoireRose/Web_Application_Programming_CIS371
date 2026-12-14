@@ -8,11 +8,11 @@ const featuredPlayers = computed(() => store.players.slice(0, 3));
 const totalPlayers = computed(() => store.players.length);
 const totalTeams = computed(() => new Set(store.players.map(p => p.team)).size);
 const topPasser = computed(() =>
-  [...store.players].sort((a, b) => b.passingYards - a.passingYards)[0]
+  [...store.players].filter(p => p.passingYards !== null).sort((a, b) => (b.passingYards ?? 0) - (a.passingYards ?? 0))[0]
 );
 
 const topRusher = computed(() =>
-  [...store.players].sort((a, b) => b.rushingYards - a.rushingYards)[0]
+  [...store.players].filter(p => p.rushingYards !== null).sort((a, b) => (b.rushingYards ?? 0) - (a.rushingYards ?? 0))[0]
 );
 </script>
 
@@ -65,13 +65,13 @@ const topRusher = computed(() =>
 
         <div class="overview-card">
           <span>Featured Passer</span>
-          <strong>{{topPasser?.passingYards.toLocaleString()}}</strong>
+          <strong>{{topPasser?.passingYards?.toLocaleString() ?? '—'}}</strong>
           <small>{{topPasser?.name}}</small>
         </div>
 
         <div class="overview-card">
           <span>Featured Rusher</span>
-          <strong>{{topRusher?.rushingYards.toLocaleString()}}</strong>
+          <strong>{{topRusher?.rushingYards?.toLocaleString() ?? '—'}}</strong>
           <small>{{topRusher?.name}}</small>
         </div>
       </div>

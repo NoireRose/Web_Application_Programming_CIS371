@@ -1,7 +1,7 @@
 import type {Player} from '../types/Player';
 export const players: Player[] = [
   {
-    id: 1,
+    id: '1',
     name: 'Jordan Miller',
     team: 'Grand Valley State',
     position: 'QB',
@@ -12,7 +12,7 @@ export const players: Player[] = [
     touchdowns: 28
   },
   {
-    id: 2,
+    id: '2',
     name: 'Marcus Johnson',
     team: 'Ferris State',
     position: 'RB',
@@ -23,7 +23,7 @@ export const players: Player[] = [
     touchdowns: 15
   },
   {
-    id: 3,
+    id: '3',
     name: 'David Williams',
     team: 'Grand Valley State',
     position: 'WR',
@@ -34,7 +34,7 @@ export const players: Player[] = [
     touchdowns: 11
   },
   {
-    id: 4,
+    id: '4',
     name: 'Chris Anderson',
     team: 'Ferris State',
     position: 'LB',
@@ -45,7 +45,7 @@ export const players: Player[] = [
     touchdowns: 1
   },
   {
-    id: 5,
+    id: '5',
     name: 'Tyler Brooks',
     team: 'Davenport',
     position: 'QB',
@@ -56,7 +56,7 @@ export const players: Player[] = [
     touchdowns: 22
   },
   {
-    id: 6,
+    id: '6',
     name: 'Brandon Carter',
     team: 'Wayne State',
     position: 'RB',

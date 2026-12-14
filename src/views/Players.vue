@@ -54,12 +54,14 @@ const filteredPlayers = computed(() => {
       <select v-model="selectedTeam" aria-label="Filter by team"><option v-for="team in teams" :key="team" :value="team">{{ team === 'All' ? 'All Teams' : team }}</option></select>
     </section>
 
-    <div class="results-heading">
+    <div v-if="!store.playersLoading && !store.catalogError" class="results-heading">
       <h2>Player Directory</h2>
       <span>{{filteredPlayers.length}} players found</span>
     </div>
 
-    <section v-if="filteredPlayers.length" class="player-grid">
+    <p v-if="store.playersLoading" class="notice">Loading players…</p>
+    <p v-else-if="store.catalogError" class="error" role="alert">Unable to load players: {{ store.catalogError }}</p>
+    <section v-else-if="filteredPlayers.length" class="player-grid">
       <PlayerCard
         v-for="player in filteredPlayers"
         :key="player.id"
@@ -67,9 +69,13 @@ const filteredPlayers = computed(() => {
       />
     </section>
 
-    <div v-else class="empty-results">
+    <div v-else-if="store.players.length" class="empty-results">
       <h3>No players found!</h3>
       <p>Change your search filter.</p>
+    </div>
+    <div v-else class="empty-results">
+      <h3>No players available</h3>
+      <p>The player catalog is empty.</p>
     </div>
   </main>
 </template>

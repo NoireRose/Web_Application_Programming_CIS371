@@ -15,6 +15,12 @@ async function submit() {
   catch (e) { error.value = e instanceof Error ? e.message : 'Unable to sign in.'; }
   finally { busy.value = false; }
 }
+async function signInWithGoogle() {
+  busy.value = true; error.value = '';
+  try { await store.loginWithGoogle(); await router.push('/favorites'); }
+  catch (e) { error.value = e instanceof Error ? e.message : 'Unable to sign in with Google.'; }
+  finally { busy.value = false; }
+}
 </script>
 <template>
   <main class="page-container auth-page">
@@ -27,7 +33,8 @@ async function submit() {
       <label for="password">Password</label><input id="password" v-model="password" type="password" :autocomplete="register ? 'new-password' : 'current-password'" minlength="6" required />
       <p v-if="error" role="alert" class="error">{{ error }}</p>
       <button class="btn btn-primary" :disabled="busy">{{ busy ? 'Working…' : register ? 'Register' : 'Sign in' }}</button>
-      <button type="button" class="text-button" @click="register = !register; error = ''">{{ register ? 'Already registered? Sign in' : 'New here? Create an account' }}</button>
+      <button type="button" class="btn btn-outline" :disabled="busy" @click="signInWithGoogle">Continue with Google</button>
+      <button type="button" class="text-button" :disabled="busy" @click="register = !register; error = ''">{{ register ? 'Already registered? Sign in' : 'New here? Create an account' }}</button>
     </form>
   </main>
 </template>

@@ -2,13 +2,13 @@
 import { ref, watch } from 'vue';
 import { useSpotlight } from '../stores/spotlight';
 const store = useSpotlight();
-const drafts = ref<Record<number, string>>({});
-const busy = ref<number | null>(null);
+const drafts = ref<Record<string, string>>({});
+const busy = ref<string | null>(null);
 const message = ref('');
 const error = ref('');
 watch(() => store.user?.uid, () => { drafts.value = {}; message.value = ''; error.value = ''; });
-function player(id: number) { return store.players.find(p => p.id === id); }
-async function change(id: number, remove = false) {
+function player(id: string) { return store.players.find(p => p.id === id); }
+async function change(id: string, remove = false) {
   busy.value = id; message.value = ''; error.value = '';
   try {
     if (remove) await store.removeFavorite(id);

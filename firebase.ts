@@ -11,4 +11,4 @@ const config = {
 export const configured = Object.values(config).every(Boolean);
 const app = configured ? initializeApp(config) : null;
 export const auth = app ? getAuth(app) : null;
-export const db = app ? getFirestore(app, "default") : null;
+export const db = app ? getFirestore(app, 'default') : null;

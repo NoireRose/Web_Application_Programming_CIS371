@@ -11,14 +11,18 @@ service cloud.firestore {
         return request.resource.data.keys().hasAll(['uid', 'playerId', 'notes'])
           && request.resource.data.keys().hasOnly(['uid', 'playerId', 'notes'])
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.playerId is int
+          && (request.resource.data.playerId is int || request.resource.data.playerId is string)
           && request.resource.data.notes is string
           && request.resource.data.notes.size() <= 1000;
       }
+      function playerDocId() {
+        return request.resource.data.playerId is int
+          ? string(request.resource.data.playerId) : request.resource.data.playerId;
+      }
       allow read, delete: if owner();
       allow create: if request.auth != null && valid()
-        && favoriteId == request.auth.uid + '_' + string(request.resource.data.playerId)
-        && exists(/databases/$(database)/documents/players/$(string(request.resource.data.playerId)));
+        && favoriteId == request.auth.uid + '_' + playerDocId()
+        && exists(/databases/$(database)/documents/players/$(playerDocId()));
       allow update: if owner() && valid()
         && request.resource.data.playerId == resource.data.playerId;
     }

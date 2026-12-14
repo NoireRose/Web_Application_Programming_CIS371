@@ -15,11 +15,11 @@ watch([() => store.players, () => route.query.player], ([players, requested]) =>
 }, { immediate: true });
 
 const playerOne = computed(() =>
-  store.players.find(p => p.id === Number(selectedPlayerOne.value))
+  store.players.find(p => p.id === selectedPlayerOne.value)
 );
 
 const playerTwo = computed(() =>
-  store.players.find(p => p.id === Number(selectedPlayerTwo.value))
+  store.players.find(p => p.id === selectedPlayerTwo.value)
 );
 
 const statistics = [
@@ -56,7 +56,7 @@ const statistics = [
           <span class="position-tag">{{playerOne.position}}</span>
           <h2>{{playerOne.name}}</h2>
           <p>{{playerOne.team}}</p>
-          <strong>#{{playerOne.number}}</strong>
+          <strong v-if="playerOne.number !== null">#{{playerOne.number}}</strong>
         </div>
       </div>
 
@@ -79,7 +79,7 @@ const statistics = [
           <span class="position-tag">{{playerTwo.position}}</span>
           <h2>{{playerTwo.name}}</h2>
           <p>{{playerTwo.team}}</p>
-          <strong>#{{playerTwo.number}}</strong>
+          <strong v-if="playerTwo.number !== null">#{{playerTwo.number}}</strong>
         </div>
       </div>
     </section>
@@ -99,9 +99,9 @@ const statistics = [
           :key="stat.key"
           class="comparison-row"
         >
-          <strong :class="{ winner: playerOne[stat.key] > playerTwo[stat.key] }">{{playerOne[stat.key].toLocaleString()}}</strong>
+          <strong :class="{ winner: playerOne[stat.key] !== null && playerTwo[stat.key] !== null && playerOne[stat.key]! > playerTwo[stat.key]! }">{{playerOne[stat.key]?.toLocaleString() ?? '—'}}</strong>
           <span>{{stat.label}}</span>
-          <strong :class="{ winner: playerTwo[stat.key] > playerOne[stat.key] }">{{playerTwo[stat.key].toLocaleString()}}</strong>
+          <strong :class="{ winner: playerTwo[stat.key] !== null && playerOne[stat.key] !== null && playerTwo[stat.key]! > playerOne[stat.key]! }">{{playerTwo[stat.key]?.toLocaleString() ?? '—'}}</strong>
         </div>
       </div>
 

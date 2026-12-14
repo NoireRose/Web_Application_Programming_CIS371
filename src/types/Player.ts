@@ -1,11 +1,11 @@
 export interface Player {
-  id: number;
+  id: string;
   name: string;
   team: string;
   position: string;
-  number: number;
-  passingYards: number;
-  rushingYards: number;
-  receivingYards: number;
-  touchdowns: number;
+  number: number | null;
+  passingYards: number | null;
+  rushingYards: number | null;
+  receivingYards: number | null;
+  touchdowns: number | null;
 }

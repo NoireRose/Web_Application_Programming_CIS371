@@ -7,19 +7,13 @@ Use Node 22.12+ (or another Node version supported by Vite 7). Run `npm install`
 
 ## Firebase setup (one shared project for the entire team)
 
-1. In the Firebase console create or open the team's project, register a Web app, and enable Authentication > Sign-in method > Email/Password.
-2. Create the default Cloud Firestore database in production mode. In the Rules tab replace the rules with `firestore.rules` and publish. Do not leave test-mode rules in place.
+1. In the Firebase console create or open the team's project, register a Web app, and enable Authentication > Sign-in method > Email/Password and Google. Configure a project support email for Google, and add the app's domains (including localhost for local development) under Authentication > Settings > Authorized domains.
+2. Use the Cloud Firestore database named `default` (distinct from `(default)`). In that database's Rules tab replace the rules with `firestore.rules` and publish. Do not leave test-mode rules in place.
 3. Copy `.env.example` to `.env.local`, then fill in the four values from Project settings > Your apps > SDK setup and configuration. Restart Vite after changing the file. Share the client config with teammates; never commit service account keys or passwords.
-4. Seed the `players` collection. In the Firestore Data tab create documents with IDs `1` through `6`, each with all nine fields from `scripts/sample-players.json`. Numbers must be Firestore number/integer fields, not strings. Alternatively, a project editor with Google Cloud CLI installed and authenticated can run:
+4. The app uses each `players` document ID as its identifier. It accepts the fields in `src/types/Player.ts` or the existing `Name`, `Team`, `Position`, `Pass Yds`, `Rush Yds`, and `Rec Yds` fields. Missing statistics appear as unavailable; touchdown totals are shown only when explicitly provided or when all three touchdown categories are present. Publish the rules after updating the app so favorites work with string document IDs.
+5. Register a test account through the site and test Google sign-in separately. Add a player to favorites, edit notes, refresh, remove the favorite, and sign out. Sign in with another account to check that the first account's favorites are not visible. Test direct attempts to read and modify another user's documents using the Firebase Rules simulator or Emulator Suite.
 
-   ```sh
-   GOOGLE_ACCESS_TOKEN="$(gcloud auth print-access-token)" node scripts/seed-players.mjs YOUR_PROJECT_ID
-   ```
-
-   The script creates only missing documents and reports failures. The six original entries are sample data, not verified athlete statistics; replace them with properly sourced data before claiming real statistics. Do not run the script against someone else's project.
-5. Register a test account through the site. Add a player to favorites, edit notes, refresh, remove the favorite, and sign out. Register another account to check that the first account's favorites are not visible. Test direct attempts to read and modify another user's documents using the Firebase Rules simulator or Emulator Suite.
-
-The shared `players` collection is publicly readable but writable only by trusted project administrators. The private `favorites` collection is created when a user adds a player; each document belongs to the authenticated UID, and rules enforce that owner. Create/read/update/delete all occur in Firestore on favorites. No third collection is needed for the rubric.
+The shared `players` collection is publicly readable but writable only by trusted project administrators. The private `favorites` collection is created when a user adds a player; each document belongs to the authenticated UID, and rules enforce that owner. Rules accept any Firebase-authenticated user; the enabled providers are controlled in Firebase Authentication. Create/read/update/delete all occur in Firestore on favorites. No third collection is needed for the rubric.
 
 ## Deployment
 
