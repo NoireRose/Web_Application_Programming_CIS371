@@ -3,19 +3,13 @@ import type {Player} from '../types/Player';
 
 import { computed, ref } from 'vue';
 import { useSpotlight } from '../stores/spotlight';
+import { availableStatistics } from '../data/playerStatistics';
 const store = useSpotlight();
 const props = defineProps<{
   player: Player;
 }>();
 const saved = computed(() => store.favorites.some(f => f.playerId === props.player.id));
-const yards = computed(() => {
-  const p = props.player;
-  if (p.position === 'QB') return p.passingYards;
-  if (p.position === 'RB') return p.rushingYards;
-  if (p.position === 'WR') return p.receivingYards;
-  if (p.passingYards === null || p.rushingYards === null || p.receivingYards === null) return null;
-  return p.passingYards + p.rushingYards + p.receivingYards;
-});
+const statistics = computed(() => availableStatistics(props.player));
 const busy = ref(false);
 const error = ref('');
 async function toggleFavorite() {
@@ -46,24 +40,13 @@ async function toggleFavorite() {
     <h3>{{player.name}}</h3>
     <p class="player-team">{{player.team}}</p>
 
-    <div class="player-stats">
-      <div>
-        <strong>{{player.touchdowns ?? '—'}}</strong>
-        <span>TDs</span>
-      </div>
-
-      <div>
-        <strong>{{yards ?? '—'}}</strong>
-        <span>
-          {{
-            player.position === 'QB' ? 'Pass YDS' :
-            player.position === 'RB' ? 'Rush YDS' :
-            player.position === 'WR' ? 'Rec YDS' :
-            'YDS'
-          }}
-        </span>
+    <div v-if="statistics.length" class="player-stats">
+      <div v-for="stat in statistics" :key="stat.key">
+        <strong>{{player[stat.key]?.toLocaleString()}}</strong>
+        <span>{{stat.label}}</span>
       </div>
     </div>
+    <p v-else>No statistics available.</p>
 
     <RouterLink :to="{ path: '/compare', query: { player: player.id } }" class="card-link">
       Compare Players →

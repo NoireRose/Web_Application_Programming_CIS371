@@ -20,15 +20,28 @@ export function firestorePlayer(id: string, data: Record<string, unknown>): Play
   const passingYards = numberField(data.passingYards ?? data['Pass Yds']);
   const rushingYards = numberField(data.rushingYards ?? data['Rush Yds']);
   const receivingYards = numberField(data.receivingYards ?? data['Rec Yds']);
+  const gamesPlayed = numberField(data.gamesPlayed ?? data.G);
+  const passingAttempts = numberField(data.passingAttempts ?? data['Pass Att']);
+  const passingCompletions = numberField(data.passingCompletions ?? data['Pass Com']);
+  const passingTouchdowns = numberField(data.passingTouchdowns ?? data['Pass TD']);
+  const interceptions = numberField(data.interceptions ?? data.Int);
+  const rushingAttempts = numberField(data.rushingAttempts ?? data.Rush);
+  const rushingTouchdowns = numberField(data.rushingTouchdowns ?? data['Rush TD']);
+  const receptions = numberField(data.receptions ?? data.Rec);
+  const receivingTouchdowns = numberField(data.receivingTouchdowns ?? data['Rec TD']);
   let touchdowns = numberField(data.touchdowns);
   if (touchdowns === null) {
-    const passing = numberField(data['Pass TD']);
-    const rushing = numberField(data['Rush TD']);
-    const receiving = numberField(data['Rec TD']);
-    if (passing === undefined || rushing === undefined || receiving === undefined) return null;
-    if (passing !== null && rushing !== null && receiving !== null) touchdowns = passing + rushing + receiving;
+    if (passingTouchdowns != null && rushingTouchdowns != null && receivingTouchdowns != null) {
+      touchdowns = passingTouchdowns + rushingTouchdowns + receivingTouchdowns;
+    }
   }
   if (number === undefined || passingYards === undefined || rushingYards === undefined ||
-      receivingYards === undefined || touchdowns === undefined) return null;
-  return { id, name, team, position, number, passingYards, rushingYards, receivingYards, touchdowns };
+      receivingYards === undefined || touchdowns === undefined ||
+      [gamesPlayed, passingAttempts, passingCompletions, passingTouchdowns, interceptions,
+        rushingAttempts, rushingTouchdowns, receptions, receivingTouchdowns].some(value => value === undefined)) return null;
+  return {
+    id, name, team, position, number, passingYards, rushingYards, receivingYards, touchdowns,
+    gamesPlayed, passingAttempts, passingCompletions, passingTouchdowns, interceptions,
+    rushingAttempts, rushingTouchdowns, receptions, receivingTouchdowns
+  };
 }

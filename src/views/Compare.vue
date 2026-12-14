@@ -2,6 +2,7 @@
 import {computed, ref, watch} from 'vue';
 import { useSpotlight } from '../stores/spotlight';
 import { useRoute } from 'vue-router';
+import { availableStatistics, isBetterStatistic } from '../data/playerStatistics';
 const store = useSpotlight();
 const route = useRoute();
 
@@ -22,12 +23,9 @@ const playerTwo = computed(() =>
   store.players.find(p => p.id === selectedPlayerTwo.value)
 );
 
-const statistics = [
-  { label: 'Passing Yards', key: 'passingYards' },
-  { label: 'Rushing Yards', key: 'rushingYards' },
-  { label: 'Receiving Yards', key: 'receivingYards' },
-  { label: 'Touchdowns', key: 'touchdowns' }
-] as const;
+const statistics = computed(() =>
+  playerOne.value && playerTwo.value ? availableStatistics(playerOne.value, playerTwo.value) : []
+);
 </script>
 
 <template>
@@ -99,10 +97,11 @@ const statistics = [
           :key="stat.key"
           class="comparison-row"
         >
-          <strong :class="{ winner: playerOne[stat.key] !== null && playerTwo[stat.key] !== null && playerOne[stat.key]! > playerTwo[stat.key]! }">{{playerOne[stat.key]?.toLocaleString() ?? '—'}}</strong>
+          <strong :class="{ winner: isBetterStatistic(playerOne[stat.key], playerTwo[stat.key], stat.direction) }">{{playerOne[stat.key]?.toLocaleString() ?? '—'}}</strong>
           <span>{{stat.label}}</span>
-          <strong :class="{ winner: playerTwo[stat.key] !== null && playerOne[stat.key] !== null && playerTwo[stat.key]! > playerOne[stat.key]! }">{{playerTwo[stat.key]?.toLocaleString() ?? '—'}}</strong>
+          <strong :class="{ winner: isBetterStatistic(playerTwo[stat.key], playerOne[stat.key], stat.direction) }">{{playerTwo[stat.key]?.toLocaleString() ?? '—'}}</strong>
         </div>
+        <p v-if="!statistics.length">No statistics available for these players.</p>
       </div>
 
       <p v-if="playerOne.id === playerTwo.id" class="comparison-note">
