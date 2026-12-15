@@ -1,6 +1,10 @@
 # Web_Application_Programming_CIS371
 D2 Spotlight – Division II Football Statistics &amp; Player Recognition
 
+## Live Website
+
+[Launch D2 Spotlight](https://cis-371-project-div2sports.web.app)
+
 ## Local development
 
 Use Node 22.12+ (or another Node version supported by Vite 7). Run `npm install` then `npm run dev`. The local preview displays the original six sample players until Firebase is configured. It does not simulate successful authentication or database writes.
